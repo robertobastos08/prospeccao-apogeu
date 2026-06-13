@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de Prospecção — Apogeu Digital</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #0f0f13;
+    color: #e2e2e8;
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo-area h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  .logo-area p {
+    font-size: 13px;
+    color: #6b6b80;
+    margin-top: 2px;
+  }
+
+  .btn-primary {
+    background: #7c3aed;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: #6d28d9; }
+
+  /* Stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: #18181f;
+    border: 1px solid #2a2a35;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .stat-card .label { font-size: 12px; color: #6b6b80; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; color: #fff; }
+  .stat-card.alto .value { color: #f97316; }
+  .stat-card.bom .value { color: #a78bfa; }
+  .stat-card.medio .value { color: #facc15; }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters input, .filters select {
+    background: #18181f;
+    border: 1px solid #2a2a35;
+    color: #e2e2e8;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .filters input { flex: 1; min-width: 200px; }
+  .filters select { min-width: 160px; }
+
+  /* Table */
+  .table-wrap {
+    background: #18181f;
+    border: 1px solid #2a2a35;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; }
+
+  thead th {
+    background: #111118;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 12px;
+    color: #6b6b80;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead th:hover { color: #a78bfa; }
+
+  tbody tr {
+    border-top: 1px solid #1e1e28;
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: #1f1f2a; }
+
+  td {
+    padding: 12px 16px;
+    font-size: 14px;
+    vertical-align: middle;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .badge-alto    { background: #431407; color: #f97316; }
+  .badge-bom     { background: #2e1065; color: #c4b5fd; }
+  .badge-medio   { background: #3f2d00; color: #facc15; }
+  .badge-baixo   { background: #1e1e28; color: #6b6b80; }
+
+  .badge-fisio   { background: #042f2e; color: #2dd4bf; }
+  .badge-fono    { background: #1e1b4b; color: #818cf8; }
+  .badge-medico  { background: #450a0a; color: #f87171; }
+
+  .badge-roberto { background: #1e2a4a; color: #60a5fa; }
+  .badge-talita  { background: #3a1a2e; color: #f9a8d4; }
+  .badge-joaquim { background: #2a1a0a; color: #fb923c; }
+
+  .resp-select {
+    border: none;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+  .resp-vazio   { background: #1e1e28; color: #6b6b80; box-shadow: inset 0 0 0 1px #2a2a35; }
+  .resp-roberto { background: #1e2a4a; color: #60a5fa; box-shadow: inset 0 0 0 1px #1d4ed8; }
+  .resp-talita  { background: #3a1a2e; color: #f9a8d4; box-shadow: inset 0 0 0 1px #9d174d; }
+  .resp-joaquim { background: #2a1a0a; color: #fb923c; box-shadow: inset 0 0 0 1px #9a3412; }
+
+  .status-select {
+    border: none;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+
+  .status-identificado   { background: #2a1a1a; color: #f87171; box-shadow: inset 0 0 0 1px #7f1d1d; }
+  .status-analise        { background: #2a1f0e; color: #fb923c; box-shadow: inset 0 0 0 1px #7c2d12; }
+  .status-abordagem      { background: #2a260a; color: #facc15; box-shadow: inset 0 0 0 1px #713f12; }
+  .status-conversa       { background: #1a2a14; color: #86efac; box-shadow: inset 0 0 0 1px #14532d; }
+  .status-reuniao        { background: #142a1f; color: #34d399; box-shadow: inset 0 0 0 1px #065f46; }
+  .status-proposta       { background: #0d2a1a; color: #4ade80; box-shadow: inset 0 0 0 1px #166534; }
+  .status-fechado        { background: #0a2a10; color: #86efac; box-shadow: inset 0 0 0 1px #15803d; }
+  .status-seminteresse   { background: #1a1a2a; color: #94a3b8; box-shadow: inset 0 0 0 1px #334155; }
+
+  .score-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 120px;
+  }
+  .score-bar-bg {
+    flex: 1;
+    height: 6px;
+    background: #2a2a35;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s;
+  }
+
+  .score-num { font-weight: 700; font-size: 14px; min-width: 30px; }
+
+  .actions { display: flex; gap: 6px; }
+  .btn-icon {
+    background: none;
+    border: 1px solid #2a2a35;
+    color: #6b6b80;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+  .btn-icon:hover { border-color: #a78bfa; color: #a78bfa; }
+  .btn-icon.danger:hover { border-color: #ef4444; color: #ef4444; }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #6b6b80;
+  }
+  .empty-state p { margin-top: 8px; font-size: 14px; }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: #18181f;
+    border: 1px solid #2a2a35;
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal h2 { font-size: 18px; margin-bottom: 20px; color: #fff; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  .form-group label { font-size: 12px; color: #6b6b80; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .form-group input, .form-group select, .form-group textarea {
+    background: #111118;
+    border: 1px solid #2a2a35;
+    color: #e2e2e8;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #7c3aed;
+  }
+  .form-group textarea { min-height: 70px; resize: vertical; }
+
+  .score-section {
+    grid-column: 1 / -1;
+    background: #111118;
+    border: 1px solid #2a2a35;
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 4px;
+  }
+  .score-section h3 { font-size: 13px; color: #6b6b80; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 14px; }
+
+  .score-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .score-item label { font-size: 13px; }
+
+  .score-item select {
+    background: #18181f;
+    border: 1px solid #2a2a35;
+    color: #e2e2e8;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  .score-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #2a2a35;
+    padding-top: 12px;
+    margin-top: 8px;
+  }
+  .score-total .label { font-size: 14px; font-weight: 600; }
+  .score-total .value { font-size: 22px; font-weight: 700; color: #a78bfa; }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .btn-secondary {
+    background: none;
+    border: 1px solid #2a2a35;
+    color: #6b6b80;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { border-color: #6b6b80; color: #e2e2e8; }
+
+  .tag-infoprod {
+    display: inline-block;
+    background: #052e16;
+    color: #4ade80;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .fonte-tag {
+    font-size: 12px;
+    color: #6b6b80;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    body { padding: 12px; }
+
+    .filters { gap: 8px; }
+    .filters input { min-width: 100%; }
+    .filters select { min-width: calc(50% - 4px); flex: 1; }
+
+    .table-wrap { border-radius: 8px; overflow-x: auto; }
+
+    table { min-width: 700px; }
+
+    /* Cartões mobile — esconde tabela e mostra cards */
+    .card-list { display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: #18181f;
+      border: 1px solid #2a2a35;
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .card-name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+    .card-arroba { font-size: 12px; color: #6b6b80; margin-top: 2px; }
+    .card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .card-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .card-actions { display: flex; gap: 6px; }
+
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    .modal { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>Prospecção de Especialistas</h1>
+    <p>Apogeu Digital — Controle Comercial</p>
+  </div>
+  <button class="btn-primary" onclick="openModal()">+ Novo Especialista</button>
+</header>
+
+<div class="stats" id="stats"></div>
+
+<div class="filters">
+  <input type="text" id="search" placeholder="Buscar por nome ou @..." oninput="renderTable()">
+  <select id="filterEsp" onchange="renderTable()">
+    <option value="">Todas as especialidades</option>
+    <option value="Fisioterapeuta">Fisioterapeuta</option>
+    <option value="Fonoaudiólogo">Fonoaudiólogo</option>
+    <option value="Médico">Médico</option>
+  </select>
+  <select id="filterPot" onchange="renderTable()">
+    <option value="">Todos os potenciais</option>
+    <option value="Alto Potencial">🔥 Alto Potencial</option>
+    <option value="Bom Potencial">⭐ Bom Potencial</option>
+    <option value="Potencial Médio">🟡 Potencial Médio</option>
+    <option value="Baixo Potencial">⚪ Baixo Potencial</option>
+  </select>
+  <select id="filterStatus" onchange="renderTable()">
+    <option value="">Todos os status</option>
+    <option value="Identificado">Identificado</option>
+    <option value="Em análise">Em análise</option>
+    <option value="Abordagem iniciada">Abordagem iniciada</option>
+    <option value="Em conversa">Em conversa</option>
+    <option value="Reunião agendada">Reunião agendada</option>
+    <option value="Proposta enviada">Proposta enviada</option>
+    <option value="Fechado">Fechado</option>
+    <option value="Sem interesse">Sem interesse</option>
+  </select>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th onclick="sortBy('nome')">Nome / @</th>
+        <th onclick="sortBy('especialidade')">Especialidade</th>
+        <th onclick="sortBy('responsavel')">Responsável</th>
+        <th onclick="sortBy('seguidores')">Seguidores</th>
+        <th onclick="sortBy('score')">Score</th>
+        <th onclick="sortBy('potencial')">Potencial</th>
+        <th>Infoproduto</th>
+        <th>Fonte</th>
+        <th onclick="sortBy('status')">Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <h2 id="modalTitle">Novo Especialista</h2>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label>Nome Completo</label>
+        <input type="text" id="f_nome" placeholder="Dr. João Silva">
+      </div>
+      <div class="form-group">
+        <label>Instagram (@)</label>
+        <input type="text" id="f_arroba" placeholder="@joaosilva">
+      </div>
+      <div class="form-group">
+        <label>Link do Perfil (Instagram)</label>
+        <input type="url" id="f_ig_link" placeholder="https://instagram.com/joaosilva">
+      </div>
+      <div class="form-group">
+        <label>WhatsApp</label>
+        <input type="text" id="f_whatsapp" placeholder="(11) 99999-9999">
+      </div>
+      <div class="form-group">
+        <label>Especialidade</label>
+        <select id="f_especialidade">
+          <option value="">Selecione</option>
+          <option>Fisioterapeuta</option>
+          <option>Fonoaudiólogo</option>
+          <option>Médico</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Seguidores</label>
+        <input type="number" id="f_seguidores" placeholder="Ex: 15000">
+      </div>
+      <div class="form-group">
+        <label>Responsável</label>
+        <select id="f_responsavel">
+          <option value="">Selecione</option>
+          <option value="Roberto">Roberto</option>
+          <option value="Talita">Talita</option>
+          <option value="Joaquim">Joaquim</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Fonte de prospecção</label>
+        <select id="f_fonte">
+          <option value="">Selecione</option>
+          <option>Indicação de especialista</option>
+          <option>Seguidor do Instagram Apogeu</option>
+          <option>Seguidor do Instagram Roberto</option>
+          <option>Busca ativa Instagram</option>
+          <option>Grupo WhatsApp</option>
+          <option>Outro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Status da abordagem</label>
+        <select id="f_status">
+          <option>Identificado</option>
+          <option>Em análise</option>
+          <option>Abordagem iniciada</option>
+          <option>Em conversa</option>
+          <option>Reunião agendada</option>
+          <option>Proposta enviada</option>
+          <option>Fechado</option>
+          <option>Sem interesse</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label>Observações</label>
+        <textarea id="f_obs" placeholder="Notas sobre o perfil, conversas, etc."></textarea>
+      </div>
+
+      <!-- Score -->
+      <div class="score-section">
+        <h3>Pontuação (Score de Potencial)</h3>
+
+        <div class="score-item">
+          <label>Especialidade confirmada no bio</label>
+          <select id="s_esp1" onchange="calcScore()">
+            <option value="0">Não — 0 pts</option>
+            <option value="10">Sim — 10 pts</option>
+          </select>
+        </div>
+
+        <div class="score-item">
+          <label>Nicho bem definido</label>
+          <select id="s_esp2" onchange="calcScore()">
+            <option value="0">Não — 0 pts</option>
+            <option value="10">Sim — 10 pts</option>
+          </select>
+        </div>
+
+        <div class="score-item">
+          <label>Infoproduto atual</label>
+          <select id="s_info" onchange="calcScore()">
+            <option value="0">Nunca teve — 0 pts</option>
+            <option value="8">Já teve, inativo — 8 pts</option>
+            <option value="15">Vende mentoria — 15 pts</option>
+            <option value="20">Vende curso ativo — 20 pts</option>
+            <option value="30">Curso + Mentoria — 30 pts</option>
+          </select>
+        </div>
+
+        <div class="score-item">
+          <label>Reels / Conteúdo</label>
+          <select id="s_reels" onchange="calcScore()">
+            <option value="0">Esporádico/parado — 0 pts</option>
+            <option value="8">1-2x/semana — 8 pts</option>
+            <option value="15">3x/semana ou mais — 15 pts</option>
+          </select>
+        </div>
+
+        <div class="score-item">
+          <label>Stories consistente</label>
+          <select id="s_stories" onchange="calcScore()">
+            <option value="0">Não — 0 pts</option>
+            <option value="10">Sim — 10 pts</option>
+          </select>
+        </div>
+
+        <div class="score-item">
+          <label>Autoridade percebida</label>
+          <select id="s_autoridade" onchange="calcScore()">
+            <option value="0">Sem evidências — 0 pts</option>
+            <option value="5">Depoimentos públicos — 5 pts</option>
+            <option value="10">Citado por outros / podcasts — 10 pts</option>
+            <option value="15">Ambos — 15 pts</option>
+          </select>
+        </div>
+
+        <div class="score-item">
+          <label>Seguidores (para score)</label>
+          <select id="s_seg" onchange="calcScore()">
+            <option value="2">Menos de 5 mil — 2 pts</option>
+            <option value="4">5k–9,9k — 4 pts</option>
+            <option value="6">10k–19,9k — 6 pts</option>
+            <option value="8">20k–49,9k — 8 pts</option>
+            <option value="10">50k+ — 10 pts</option>
+          </select>
+        </div>
+
+        <div class="score-total">
+          <span class="label">Score Total</span>
+          <span class="value" id="scoreTotalDisplay">0 / 100</span>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="saveEspecialista()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyVojG83BGL6wGgaB1shmWT-n0Z6OfFqPTZULCLWdQLgf0E4PFiLqkry3pI0wn72NsKOw/exec';
+
+let data = [];
+let editId = null;
+let sortCol = 'score';
+let sortDir = -1;
+
+// ── Loading overlay ───────────────────────────────────────────────
+function setLoading(on, msg = 'Salvando...') {
+  let el = document.getElementById('loadingOverlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loadingOverlay';
+    el.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;display:flex;align-items:center;justify-content:center;';
+    el.innerHTML = `<div style="background:#18181f;border:1px solid #2a2a35;border-radius:12px;padding:28px 36px;text-align:center">
+      <div class="spinner"></div><p style="margin-top:14px;font-size:14px;color:#a78bfa">${msg}</p></div>`;
+    document.body.appendChild(el);
+    const style = document.createElement('style');
+    style.textContent = `.spinner{width:32px;height:32px;border:3px solid #2a2a35;border-top-color:#7c3aed;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}@keyframes spin{to{transform:rotate(360deg)}}`;
+    document.head.appendChild(style);
+  }
+  el.querySelector('p').textContent = msg;
+  el.style.display = on ? 'flex' : 'none';
+}
+
+// ── UUID client-side ─────────────────────────────────────────────
+function uuid() {
+  return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+    (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+}
+
+// ── API calls (CORS-safe para Google Apps Script) ─────────────────
+function apiGet() {
+  return new Promise((resolve, reject) => {
+    const cb = 'cb_' + Date.now();
+    const script = document.createElement('script');
+    window[cb] = (data) => { delete window[cb]; document.head.removeChild(script); resolve(data); };
+    script.onerror = reject;
+    script.src = API_URL + '?callback=' + cb + '&_=' + Date.now();
+    document.head.appendChild(script);
+  });
+}
+
+function apiPost(payload) {
+  // Envia via fetch no-cors (fire-and-forget) — IDs gerados no client
+  return fetch(API_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: JSON.stringify(payload),
+  });
+}
+
+// ── Score / badges ────────────────────────────────────────────────
+function calcScore() {
+  const vals = ['s_esp1','s_esp2','s_info','s_reels','s_stories','s_autoridade','s_seg'];
+  const total = vals.reduce((acc, id) => acc + parseInt(document.getElementById(id).value || 0), 0);
+  document.getElementById('scoreTotalDisplay').textContent = total + ' / 100';
+  return total;
+}
+
+function getScoreFromRecord(r) {
+  return [r.s_esp1,r.s_esp2,r.s_info,r.s_reels,r.s_stories,r.s_autoridade,r.s_seg]
+    .reduce((a,v) => a + (parseInt(v)||0), 0);
+}
+
+function potencial(score) {
+  if (score >= 80) return 'Alto Potencial';
+  if (score >= 60) return 'Bom Potencial';
+  if (score >= 40) return 'Potencial Médio';
+  return 'Baixo Potencial';
+}
+
+function potencialBadge(score) {
+  const p = potencial(score);
+  const map = {'Alto Potencial':'badge-alto','Bom Potencial':'badge-bom','Potencial Médio':'badge-medio','Baixo Potencial':'badge-baixo'};
+  const emoji = {'Alto Potencial':'🔥','Bom Potencial':'⭐','Potencial Médio':'🟡','Baixo Potencial':'⚪'};
+  return `<span class="badge ${map[p]}">${emoji[p]} ${p}</span>`;
+}
+
+function especialidadeBadge(e) {
+  const map = {'Fisioterapeuta':'badge-fisio','Fonoaudiólogo':'badge-fono','Médico':'badge-medico'};
+  return `<span class="badge ${map[e]||''}">${e}</span>`;
+}
+
+function responsavelBadge(r) {
+  const map = {'Roberto':'badge-roberto','Talita':'badge-talita','Joaquim':'badge-joaquim'};
+  return `<span class="badge ${map[r]||''}">${r}</span>`;
+}
+
+function scoreBar(score) {
+  const color = score>=80?'#f97316':score>=60?'#a78bfa':score>=40?'#facc15':'#4b4b5a';
+  return `<div class="score-bar-wrap">
+    <span class="score-num" style="color:${color}">${score}</span>
+    <div class="score-bar-bg"><div class="score-bar-fill" style="width:${score}%;background:${color}"></div></div>
+  </div>`;
+}
+
+// ── Responsável colors ────────────────────────────────────────────
+const respClass = {
+  'Roberto': 'resp-roberto',
+  'Talita':  'resp-talita',
+  'Joaquim': 'resp-joaquim',
+};
+
+function applyRespClass(el, value) {
+  Object.values(respClass).forEach(c => el.classList.remove(c));
+  el.classList.remove('resp-vazio');
+  el.classList.add(respClass[value] || 'resp-vazio');
+}
+
+async function updateResponsavel(id, value) {
+  const idx = data.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  data[idx].responsavel = value;
+  try {
+    await apiPost({ action: 'save', record: data[idx] });
+  } catch(e) { console.error('Erro ao salvar responsável', e); }
+}
+
+// ── Status colors ─────────────────────────────────────────────────
+const statusClass = {
+  'Identificado':        'status-identificado',
+  'Em análise':          'status-analise',
+  'Abordagem iniciada':  'status-abordagem',
+  'Em conversa':         'status-conversa',
+  'Reunião agendada':    'status-reuniao',
+  'Proposta enviada':    'status-proposta',
+  'Fechado':             'status-fechado',
+  'Sem interesse':       'status-seminteresse',
+};
+
+function applyStatusClass(el, value) {
+  Object.values(statusClass).forEach(c => el.classList.remove(c));
+  if (statusClass[value]) el.classList.add(statusClass[value]);
+}
+
+// ── Render ────────────────────────────────────────────────────────
+function renderStats() {
+  const total = data.length;
+  const alto  = data.filter(r => getScoreFromRecord(r) >= 80).length;
+  const bom   = data.filter(r => { const s = getScoreFromRecord(r); return s >= 60 && s < 80; }).length;
+  const medio = data.filter(r => { const s = getScoreFromRecord(r); return s >= 40 && s < 60; }).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat-card"><div class="label">Total cadastrado</div><div class="value">${total}</div></div>
+    <div class="stat-card alto"><div class="label">🔥 Alto Potencial</div><div class="value">${alto}</div></div>
+    <div class="stat-card bom"><div class="label">⭐ Bom Potencial</div><div class="value">${bom}</div></div>
+    <div class="stat-card medio"><div class="label">🟡 Potencial Médio</div><div class="value">${medio}</div></div>
+    <div class="stat-card"><div class="label">Meta inicial</div><div class="value">${total}/200</div></div>
+  `;
+}
+
+function renderTable() {
+  const search      = document.getElementById('search').value.toLowerCase();
+  const filterEsp   = document.getElementById('filterEsp').value;
+  const filterPot   = document.getElementById('filterPot').value;
+  const filterStatus= document.getElementById('filterStatus').value;
+
+  let rows = data.map(r => ({...r, _score: getScoreFromRecord(r)}));
+
+  if (search)       rows = rows.filter(r => r.nome?.toLowerCase().includes(search) || r.arroba?.toLowerCase().includes(search));
+  if (filterEsp)    rows = rows.filter(r => r.especialidade === filterEsp);
+  if (filterPot)    rows = rows.filter(r => potencial(getScoreFromRecord(r)) === filterPot);
+  if (filterStatus) rows = rows.filter(r => r.status === filterStatus);
+
+  rows.sort((a, b) => {
+    let va = sortCol === 'score' ? a._score : a[sortCol] || '';
+    let vb = sortCol === 'score' ? b._score : b[sortCol] || '';
+    if (sortCol === 'seguidores') { va = parseInt(va)||0; vb = parseInt(vb)||0; }
+    return va < vb ? sortDir : va > vb ? -sortDir : 0;
+  });
+
+  const tbody = document.getElementById('tableBody');
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state">📋 Nenhum especialista cadastrado ainda<p>Clique em "+ Novo Especialista" para começar</p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>
+        <div style="font-weight:600;display:flex;align-items:center;gap:6px">
+          ${r.nome || '—'}
+          ${r.ig_link ? `<a href="${r.ig_link}" target="_blank" title="Abrir perfil no Instagram" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);text-decoration:none;font-size:12px;flex-shrink:0">📷</a>` : ''}
+        </div>
+        <div style="font-size:12px;color:#6b6b80">${r.arroba || ''}</div>
+      </td>
+      <td>${r.especialidade ? especialidadeBadge(r.especialidade) : '—'}</td>
+      <td>
+        <select class="resp-select ${respClass[r.responsavel]||'resp-vazio'}"
+          onchange="updateResponsavel('${r.id}', this.value); applyRespClass(this, this.value)">
+          <option value="" ${!r.responsavel?' selected':''}>—</option>
+          ${['Roberto','Talita','Joaquim'].map(n=>`<option value="${n}"${r.responsavel===n?' selected':''}>${n}</option>`).join('')}
+        </select>
+      </td>
+      <td style="color:#e2e2e8">${r.seguidores ? parseInt(r.seguidores).toLocaleString('pt-BR') : '—'}</td>
+      <td>${scoreBar(r._score)}</td>
+      <td>${potencialBadge(r._score)}</td>
+      <td>${parseInt(r.s_info||0) > 0 ? '<span class="tag-infoprod">✓ Sim</span>' : '<span style="color:#6b6b80;font-size:12px">Não</span>'}</td>
+      <td><span class="fonte-tag">${r.fonte || '—'}</span></td>
+      <td>
+        <select class="status-select ${statusClass[r.status]||'status-identificado'}"
+          onchange="updateStatus('${r.id}', this.value); applyStatusClass(this, this.value)">
+          ${['Identificado','Em análise','Abordagem iniciada','Em conversa','Reunião agendada','Proposta enviada','Fechado','Sem interesse']
+            .map(s=>`<option${r.status===s?' selected':''}>${s}</option>`).join('')}
+        </select>
+      </td>
+      <td>
+        <div class="actions">
+          <button class="btn-icon" onclick="editEspecialista('${r.id}')" title="Editar">✏️</button>
+          <button class="btn-icon danger" onclick="deleteEspecialista('${r.id}', '${(r.nome||'').replace(/'/g,"\\'")}' )" title="Excluir">🗑️</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function sortBy(col) {
+  if (sortCol === col) sortDir *= -1;
+  else { sortCol = col; sortDir = -1; }
+  renderTable();
+}
+
+// ── CRUD ──────────────────────────────────────────────────────────
+async function loadData() {
+  setLoading(true, 'Carregando dados...');
+  try {
+    const result = await apiGet();
+    data = Array.isArray(result) ? result : [];
+    renderStats();
+    renderTable();
+  } catch(e) {
+    console.error(e);
+    alert('Erro ao carregar dados. Verifique se o Apps Script está publicado como "Qualquer pessoa".');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function updateStatus(id, value) {
+  const idx = data.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  data[idx].status = value;
+  renderStats();
+  try {
+    await apiPost({ action: 'save', record: data[idx] });
+  } catch(e) { console.error('Erro ao salvar status', e); }
+}
+
+async function saveEspecialista() {
+  const nome = document.getElementById('f_nome').value.trim();
+  if (!nome) { alert('Informe o nome do especialista.'); return; }
+  const esp = document.getElementById('f_especialidade').value;
+  if (!esp) { alert('Selecione a especialidade.'); return; }
+
+  const scoreFields = ['s_esp1','s_esp2','s_info','s_reels','s_stories','s_autoridade','s_seg'];
+  const record = {
+    nome,
+    arroba:        document.getElementById('f_arroba').value.trim(),
+    ig_link:       document.getElementById('f_ig_link').value.trim(),
+    whatsapp:      document.getElementById('f_whatsapp').value.trim(),
+    especialidade: esp,
+    responsavel:   document.getElementById('f_responsavel').value,
+    seguidores:   document.getElementById('f_seguidores').value,
+    fonte:        document.getElementById('f_fonte').value,
+    status:       document.getElementById('f_status').value,
+    obs:          document.getElementById('f_obs').value.trim(),
+  };
+  scoreFields.forEach(id => record[id] = parseInt(document.getElementById(id).value)||0);
+
+  if (editId) {
+    record.id = editId;
+    const existing = data.find(r => r.id === editId);
+    record.criadoEm = existing?.criadoEm || new Date().toISOString();
+  } else {
+    record.id = uuid();
+    record.criadoEm = new Date().toISOString();
+  }
+
+  // Atualiza UI imediatamente (optimistic)
+  const idx = data.findIndex(r => r.id === record.id);
+  if (idx !== -1) data[idx] = record;
+  else data.push(record);
+
+  closeModal();
+  renderStats();
+  renderTable();
+
+  // Salva no Sheets em background
+  setLoading(true, editId ? 'Atualizando...' : 'Salvando...');
+  try {
+    await apiPost({ action: 'save', record });
+  } catch(e) {
+    console.warn('Aviso: erro ao sincronizar com Sheets', e);
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function deleteEspecialista(id, nome) {
+  if (!confirm(`Excluir "${nome}"?`)) return;
+  setLoading(true, 'Excluindo...');
+  try {
+    await apiPost({ action: 'delete', id });
+    data = data.filter(r => r.id !== id);
+    renderStats();
+    renderTable();
+  } catch(e) {
+    alert('Erro ao excluir.');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ── Modal ─────────────────────────────────────────────────────────
+function openModal(isEdit = false) {
+  document.getElementById('modalTitle').textContent = isEdit ? 'Editar Especialista' : 'Novo Especialista';
+  document.getElementById('modalOverlay').classList.add('open');
+  if (!isEdit) {
+    ['f_nome','f_arroba','f_ig_link','f_whatsapp','f_obs'].forEach(id => document.getElementById(id).value = '');
+    ['f_especialidade','f_responsavel','f_fonte'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f_status').value = 'Identificado';
+    ['s_esp1','s_esp2','s_info','s_reels','s_stories','s_autoridade'].forEach(id => document.getElementById(id).value = '0');
+    document.getElementById('s_seg').value = '2';
+    calcScore();
+  }
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editId = null;
+}
+
+function closeOnOverlay(e) {
+  if (e.target.id === 'modalOverlay') closeModal();
+}
+
+function editEspecialista(id) {
+  editId = id;
+  const r = data.find(r => r.id === id);
+  if (!r) return;
+  document.getElementById('f_nome').value          = r.nome || '';
+  document.getElementById('f_arroba').value        = r.arroba || '';
+  document.getElementById('f_ig_link').value       = r.ig_link || '';
+  document.getElementById('f_whatsapp').value      = r.whatsapp || '';
+  document.getElementById('f_especialidade').value = r.especialidade || '';
+  document.getElementById('f_responsavel').value   = r.responsavel || '';
+  document.getElementById('f_seguidores').value    = r.seguidores || '';
+  document.getElementById('f_fonte').value         = r.fonte || '';
+  document.getElementById('f_status').value        = r.status || 'Identificado';
+  document.getElementById('f_obs').value           = r.obs || '';
+  ['s_esp1','s_esp2','s_info','s_reels','s_stories','s_autoridade','s_seg'].forEach(id => {
+    document.getElementById(id).value = r[id] || '0';
+  });
+  calcScore();
+  openModal(true);
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
